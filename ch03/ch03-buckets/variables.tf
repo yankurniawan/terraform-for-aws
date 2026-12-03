@@ -1,0 +1,23 @@
+variable "project" {
+  description = "Short project name, used in resource names."
+  type        = string
+  default     = "tfaws"
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "environment must be one of: dev, staging, prod."
+  }
+}
+
+variable "buckets" {
+  description = "Buckets to create, keyed by purpose."
+  type = map(object({
+    versioning      = optional(bool, false)
+    expiration_days = optional(number)
+  }))
+}
