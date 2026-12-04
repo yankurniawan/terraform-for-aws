@@ -19,5 +19,6 @@ variable "buckets" {
   type = map(object({
     versioning      = optional(bool, false)
     expiration_days = optional(number)
+    noncurrent_days = optional(number, 30)
   }))
 }

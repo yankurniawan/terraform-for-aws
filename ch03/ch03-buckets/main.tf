@@ -27,25 +27,28 @@ resource "aws_s3_bucket_versioning" "this" {
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
   for_each = {
     for name, cfg in var.buckets : name => cfg
-    if cfg.expiration_days != null
+    if cfg.versioning || cfg.expiration_days != null
   }
 
   bucket = aws_s3_bucket.this[each.key].id
 
   rule {
-    id     = "expire-objects"
+    id     = "retention"
     status = "Enabled"
 
     filter {}
 
+    # Expire objects if the bucket has an expiry. Otherwise, only clean up
+    # delete markers that no longer hide any version.
     expiration {
-      days = each.value.expiration_days
+      days                         = each.value.expiration_days
+      expired_object_delete_marker = each.value.expiration_days == null ? true : null
     }
 
-    # On a versioned bucket, expiration only adds a delete marker.
-    # This removes the old versions too.
+    # On a versioned bucket, deleting or expiring an object only adds a
+    # delete marker. This removes the old versions it leaves behind.
     noncurrent_version_expiration {
-      noncurrent_days = each.value.expiration_days
+      noncurrent_days = each.value.noncurrent_days
     }
   }
 }
