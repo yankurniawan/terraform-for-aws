@@ -1,0 +1,6 @@
+# Copy this file to terraform.tfvars and replace the values with your own.
+# Find the IDs with: gh api repos/OWNER/REPO --jq '.owner.id, .id'
+github_org      = "your-github-user-or-org"
+github_repo     = "terraform-for-aws"
+github_owner_id = 123456
+github_repo_id  = 456789
