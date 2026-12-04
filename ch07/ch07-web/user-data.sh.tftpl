@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+
+# Install nginx unless the AMI already has it.
+command -v nginx >/dev/null || dnf install -y nginx
+
+# Read instance metadata (IMDSv2 needs a session token).
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+
+meta() {
+  curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+    "http://169.254.169.254/latest/meta-data/$1"
+}
+
+cat > /usr/share/nginx/html/index.html <<HTML
+<h1>${name}</h1>
+<p>Served by $(meta instance-id) in $(meta placement/availability-zone)</p>
+HTML
+
+systemctl enable --now nginx
