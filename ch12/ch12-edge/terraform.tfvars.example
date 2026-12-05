@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars and set to a hosted zone in your account.
+zone_name = "example.com"
