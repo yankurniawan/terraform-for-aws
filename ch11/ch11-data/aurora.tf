@@ -65,4 +65,7 @@ resource "aws_rds_cluster_instance" "orders" {
   instance_class     = "db.serverless"
   engine             = aws_rds_cluster.orders.engine
   engine_version     = aws_rds_cluster.orders.engine_version
+
+  # The version changes only when engine_version does.
+  auto_minor_version_upgrade = false
 }

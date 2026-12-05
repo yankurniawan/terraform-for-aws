@@ -17,6 +17,7 @@ def handler(event, context):
 
     if route == "POST /orders":
         try:
+            # An empty body counts as {}: an order with only an id.
             order = json.loads(event.get("body") or "{}")
         except json.JSONDecodeError:
             return response(400, {"message": "body must be valid JSON"})

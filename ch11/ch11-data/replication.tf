@@ -48,6 +48,38 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "replica" {
   }
 }
 
+# Refuse any request that doesn't use HTTPS, as on the source bucket.
+data "aws_iam_policy_document" "replica_bucket" {
+  statement {
+    sid     = "DenyInsecureTransport"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.replica.arn,
+      "${aws_s3_bucket.replica.arn}/*",
+    ]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "replica" {
+  region = var.replica_region
+  bucket = aws_s3_bucket.replica.id
+  policy = data.aws_iam_policy_document.replica_bucket.json
+
+  depends_on = [aws_s3_bucket_public_access_block.replica]
+}
+
 # Lifecycle rules don't replicate, so the replica needs its own.
 resource "aws_s3_bucket_lifecycle_configuration" "replica" {
   region = var.replica_region

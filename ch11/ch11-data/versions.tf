@@ -3,8 +3,9 @@ terraform {
 
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.24"
+      source = "hashicorp/aws"
+      # 6.29 added key_schema for DynamoDB global secondary indexes.
+      version = "~> 6.29"
     }
   }
 }
