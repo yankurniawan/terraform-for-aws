@@ -27,8 +27,9 @@ resource "aws_lb_target_group" "ui" {
   vpc_id               = data.aws_vpc.main.id
   deregistration_delay = 30
 
+  # The UI's own health, not the home page, which also calls the catalog.
   health_check {
-    path    = "/"
+    path    = "/actuator/health"
     matcher = "200"
   }
 }
