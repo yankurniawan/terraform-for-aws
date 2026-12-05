@@ -36,6 +36,6 @@ variable "admin_role_arns" {
     condition = length(var.admin_role_arns) > 0 && alltrue([
       for arn in var.admin_role_arns : startswith(arn, "arn:aws:iam::")
     ])
-    error_message = "List at least one IAM role ARN, or nobody can use kubectl."
+    error_message = "List one or more role ARNs (arn:aws:iam::...) for kubectl."
   }
 }

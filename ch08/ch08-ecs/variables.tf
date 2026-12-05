@@ -25,5 +25,5 @@ variable "podinfo_image" {
 variable "retail_version" {
   description = "Image tag for the Retail Store Sample App."
   type        = string
-  default     = "1.0.0"
+  default     = "1.6.3"
 }
