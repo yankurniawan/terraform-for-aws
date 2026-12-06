@@ -83,7 +83,7 @@ resource "aws_s3_object" "files" {
   cache_control = "public, max-age=${var.cache.max_age}"
   content_type = lookup(
     local.content_types,
-    reverse(split(".", each.value))[0],
+    lower(reverse(split(".", each.value))[0]),
     "application/octet-stream",
   )
 }

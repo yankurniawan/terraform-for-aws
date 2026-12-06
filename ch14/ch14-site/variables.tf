@@ -20,7 +20,7 @@ variable "zone_name" {
 }
 
 variable "site_subdomain" {
-  description = "Subdomain for the website, inside the hosted zone."
+  description = "Subdomain for the website, or \"\" for the zone apex."
   type        = string
   default     = "www"
 }

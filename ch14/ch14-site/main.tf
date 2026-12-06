@@ -1,6 +1,9 @@
 locals {
+  # An empty subdomain serves the zone apex, such as example.com.
   site_domain = (
-    var.zone_name == null ? null : "${var.site_subdomain}.${var.zone_name}"
+    var.zone_name == null ? null :
+    var.site_subdomain == "" ? var.zone_name :
+    "${var.site_subdomain}.${var.zone_name}"
   )
 }
 
