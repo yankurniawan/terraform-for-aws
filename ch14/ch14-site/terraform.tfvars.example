@@ -1,0 +1,4 @@
+# Optional. Copy to terraform.tfvars and set to a hosted zone in your
+# account to serve the site on www.<zone>. Without it, the site is served
+# on its CloudFront address.
+# zone_name = "example.com"
