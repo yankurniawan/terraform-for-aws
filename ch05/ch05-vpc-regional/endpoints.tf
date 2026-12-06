@@ -1,5 +1,5 @@
-# S3 gateway endpoint for the private subnets. No policy, because AWS
-# services such as ECR keep data in AWS-owned buckets.
+# S3 gateway endpoint for the private subnets, with the default allow-all
+# policy, because AWS services such as ECR keep data in AWS-owned buckets.
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.main.id
   service_name      = "com.amazonaws.${var.region}.s3"
