@@ -1,0 +1,8 @@
+# Optional, but needed to see an SCP at work. Accounts are quick to create
+# and slow to close.
+# accounts = {
+#   "tfaws-sandbox" = {
+#     email = "aws+tfaws-sandbox@example.com"
+#     ou    = "Sandbox"
+#   }
+# }

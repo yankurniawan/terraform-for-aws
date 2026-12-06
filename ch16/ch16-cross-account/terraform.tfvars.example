@@ -1,0 +1,3 @@
+# With a single account, use its own ID: the role is assumed within it.
+account_id  = "111122223333"
+environment = "dev"
