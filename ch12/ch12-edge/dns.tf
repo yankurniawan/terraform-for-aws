@@ -8,8 +8,11 @@ data "aws_route53_zone" "main" {
 
 locals {
   custom_domain = var.zone_name != null
+  # An empty subdomain serves the zone apex, such as example.com.
   site_domain = (
-    local.custom_domain ? "${var.site_subdomain}.${var.zone_name}" : null
+    !local.custom_domain ? null :
+    var.site_subdomain == "" ? var.zone_name :
+    "${var.site_subdomain}.${var.zone_name}"
   )
 }
 

@@ -5,6 +5,8 @@ locals {
     html = "text/html"
     css  = "text/css"
     js   = "text/javascript"
+    json = "application/json"
+    txt  = "text/plain"
     png  = "image/png"
     jpg  = "image/jpeg"
     svg  = "image/svg+xml"
@@ -16,7 +18,7 @@ locals {
   file_content_types = {
     for f in local.site_files : f => lookup(
       local.content_types,
-      reverse(split(".", f))[0],
+      lower(reverse(split(".", f))[0]),
       "application/octet-stream",
     )
   }

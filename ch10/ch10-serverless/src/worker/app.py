@@ -10,6 +10,7 @@ def handler(event, context):
         try:
             message = json.loads(record["body"])
             order = message["detail"]
+            # A real worker would skip order IDs it has already processed.
             log("processing order", order_id=order["id"])
         except Exception:
             # Only this message is retried; the rest of the batch succeeds.
