@@ -12,6 +12,12 @@ variable "region" {
   default = "ap-southeast-2"
 }
 
+# The latest Amazon Linux 2023 AMI, from the same SSM parameter as Terraform.
+data "amazon-parameterstore" "al2023" {
+  name   = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+  region = var.region
+}
+
 locals {
   timestamp = formatdate("YYYYMMDDhhmm", timestamp())
 }
@@ -22,14 +28,8 @@ source "amazon-ebs" "web" {
   ssh_username  = "ec2-user"
   ami_name      = "tfaws-web-${local.timestamp}"
 
-  source_ami_filter {
-    owners      = ["amazon"]
-    most_recent = true
-    filters = {
-      name                = "al2023-ami-2023.*-kernel-*-x86_64"
-      virtualization-type = "hvm"
-    }
-  }
+  # The same image the Terraform configuration falls back to.
+  source_ami = data.amazon-parameterstore.al2023.value
 
   tags = {
     Name    = "tfaws-web-${local.timestamp}"

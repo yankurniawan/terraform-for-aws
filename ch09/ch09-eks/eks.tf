@@ -53,11 +53,8 @@ resource "aws_eks_cluster" "main" {
 # admin, so no one can use kubectl until a role is listed here. Use the role
 # your CLI runs as.
 locals {
-  # Split only to fit the page.
-  admin_policy_arn = join("", [
-    "arn:aws:eks::aws:cluster-access-policy/",
-    "AmazonEKSClusterAdminPolicy",
-  ])
+  access_policy_prefix = "arn:aws:eks::aws:cluster-access-policy"
+  admin_policy_arn     = "${local.access_policy_prefix}/AmazonEKSClusterAdminPolicy"
 }
 
 resource "aws_eks_access_entry" "admin" {

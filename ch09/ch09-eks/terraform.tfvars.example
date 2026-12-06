@@ -3,4 +3,6 @@
 #   aws iam list-roles --path-prefix /aws-reserved/ --query 'Roles[].Arn'
 admin_role_arns = [
   "arn:aws:iam::111122223333:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_0123456789abcdef",
+  # Your CI role too, once you have one (Chapter 17):
+  # "arn:aws:iam::111122223333:role/ci-terraform",
 ]
