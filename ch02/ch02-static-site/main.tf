@@ -19,7 +19,7 @@ locals {
   file_content_types = {
     for f in local.site_files : f => lookup(
       local.content_types,
-      reverse(split(".", f))[0],
+      lower(reverse(split(".", f))[0]),
       "application/octet-stream",
     )
   }
