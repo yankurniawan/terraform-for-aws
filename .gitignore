@@ -5,3 +5,4 @@
 *.tfplan
 terraform.tfvars
 *.secret.tfvars
+backend.hcl

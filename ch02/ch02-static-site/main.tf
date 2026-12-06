@@ -5,6 +5,8 @@ locals {
     html = "text/html"
     css  = "text/css"
     js   = "text/javascript"
+    json = "application/json"
+    txt  = "text/plain"
     png  = "image/png"
     jpg  = "image/jpeg"
     svg  = "image/svg+xml"
