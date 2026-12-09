@@ -2,5 +2,5 @@ module "app" {
   source = "../../../modules/app"
 
   environment = "prod"
-  log_level   = "info"
+  log_level   = "warn"
 }
