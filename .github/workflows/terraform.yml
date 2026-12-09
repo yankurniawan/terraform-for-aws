@@ -1,0 +1,275 @@
+name: terraform
+
+# Each long-lived branch deploys one environment, from its own directory:
+#   dev   -> ch15/live/dev   (GitHub environment dev)
+#   stage -> ch15/live/stage (GitHub environment stage)
+#   main  -> ch15/live/prod  (GitHub environment production)
+on:
+  # Every pull request, so the checks that rulesets require always report.
+  # The target job finds nothing to plan if no stack changed.
+  pull_request:
+    branches: [dev, stage, main]
+  push:
+    branches: [dev, stage, main]
+    paths:
+      - "ch15/**"
+      - ".github/workflows/terraform.yml"
+      - ".github/actions/**"
+      - ".github/scripts/**"
+
+permissions:
+  contents: read
+
+# Never run two applies against the same state at once. Queue every
+# run on a branch, rather than keeping only the newest one waiting.
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  AWS_REGION: ap-southeast-2
+  # An exact version: a saved plan can only be applied by the Terraform
+  # version that made it.
+  TF_VERSION: "1.17.3"
+  TF_IN_AUTOMATION: "true"
+  STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+
+jobs:
+  target:
+    name: Find the environment and changed stacks
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.env.outputs.environment }}
+      stacks: ${{ steps.find.outputs.stacks }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Check the promotion path
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: .github/scripts/check-promotion.sh "$BASE" "$HEAD"
+
+      # The branch being merged into, or pushed to, picks the environment.
+      - id: env
+        env:
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: .github/scripts/target-env.sh "$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - id: find
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ENV_DIR: ${{ steps.env.outputs.env_dir }}
+        run: |
+          .github/scripts/changed-stacks.sh "$BASE" "$ENV_DIR" \
+            >> "$GITHUB_OUTPUT"
+
+      # Each branch may only run Terraform in its own directory: dev in
+      # ch15/live/dev, stage in ch15/live/stage, main in ch15/live/prod.
+      - name: Check every stack is in the branch's directory
+        env:
+          STACKS: ${{ steps.find.outputs.stacks }}
+          ENV_DIR: ${{ steps.env.outputs.env_dir }}
+        run: |
+          for stack in $(jq -r '.[]' <<<"$STACKS"); do
+            case "$stack" in
+              "ch15/live/$ENV_DIR/"*) ;;
+              *)
+                echo "::error::$stack is outside ch15/live/$ENV_DIR" >&2
+                exit 1
+                ;;
+            esac
+          done
+
+  # ----- Pull requests: plan the target environment's changed stacks
+
+  plan:
+    name: Plan ${{ matrix.stack }}
+    needs: target
+    if: github.event_name == 'pull_request' && needs.target.outputs.stacks != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.target.outputs.stacks) }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: ./.github/actions/terraform-setup
+        with:
+          role-arn: ${{ vars.PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          terraform-version: ${{ env.TF_VERSION }}
+
+      - name: Plan
+        working-directory: ${{ matrix.stack }}
+        run: |
+          "$GITHUB_WORKSPACE/.github/scripts/tf-init.sh"
+          terraform fmt -check -diff
+          terraform validate -no-color
+          terraform plan -no-color -lock-timeout=5m -out=tfplan
+          terraform show -no-color tfplan > plan.txt
+
+      - name: Comment on the pull request
+        working-directory: ${{ matrix.stack }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          STACK: ${{ matrix.stack }}
+        run: |
+          {
+            echo "#### Plan for \`$STACK\`"
+            echo "~~~"
+            # The end has the Plan: summary. iconv drops a character
+            # that the cut split in two, and may exit 1 when it does.
+            tail -c 60000 plan.txt | iconv -f UTF-8 -t UTF-8 -c || true
+            echo "~~~"
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+
+  # One check for rulesets to require, whatever stacks the matrix ran.
+  plans-passed:
+    name: Plans passed
+    needs: plan
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any plan failed
+        env:
+          RESULT: ${{ needs.plan.result }}
+        run: '[[ "$RESULT" == success || "$RESULT" == skipped ]]'
+
+  # ----- dev and stage: apply straight after the merge, in order
+
+  apply:
+    name: Apply ${{ needs.target.outputs.environment }}
+    needs: target
+    if: >-
+      github.event_name == 'push' &&
+      needs.target.outputs.environment != 'production' &&
+      needs.target.outputs.stacks != '[]'
+    runs-on: ubuntu-latest
+    environment: ${{ needs.target.outputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # APPLY_ROLE_ARN is an environment variable, so each environment
+      # gets its own role.
+      - uses: ./.github/actions/terraform-setup
+        with:
+          role-arn: ${{ vars.APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          terraform-version: ${{ env.TF_VERSION }}
+
+      - name: Apply each stack in order
+        env:
+          STACKS: ${{ needs.target.outputs.stacks }}
+        run: |
+          for stack in $(jq -r '.[]' <<<"$STACKS"); do
+            echo "::group::$stack"
+            cd "$GITHUB_WORKSPACE/$stack"
+            "$GITHUB_WORKSPACE/.github/scripts/tf-init.sh"
+            terraform apply -auto-approve -no-color -lock-timeout=5m
+            echo "::endgroup::"
+          done
+
+  # ----- main: plan prod, wait for approval, apply exactly that plan
+
+  plan-prod:
+    name: Plan production
+    needs: target
+    if: >-
+      github.event_name == 'push' &&
+      needs.target.outputs.environment == 'production' &&
+      needs.target.outputs.stacks != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: ./.github/actions/terraform-setup
+        with:
+          role-arn: ${{ vars.PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          terraform-version: ${{ env.TF_VERSION }}
+
+      - name: Plan each stack
+        env:
+          STACKS: ${{ needs.target.outputs.stacks }}
+        run: |
+          for stack in $(jq -r '.[]' <<<"$STACKS"); do
+            cd "$GITHUB_WORKSPACE/$stack"
+            "$GITHUB_WORKSPACE/.github/scripts/tf-init.sh"
+            terraform plan -no-color -lock-timeout=5m -out=tfplan
+            {
+              echo "### $stack"
+              echo "~~~"
+              terraform show -no-color tfplan
+              echo "~~~"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            # Keep each plan under its stack's path.
+            mkdir -p "$GITHUB_WORKSPACE/plans/$stack"
+            cp tfplan "$GITHUB_WORKSPACE/plans/$stack/"
+          done
+
+      # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prod-plans
+          path: plans/
+          retention-days: 3
+
+  apply-prod:
+    name: Apply production
+    needs: [target, plan-prod]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: prod-plans
+          path: plans/
+
+      - uses: ./.github/actions/terraform-setup
+        with:
+          role-arn: ${{ vars.APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          terraform-version: ${{ env.TF_VERSION }}
+
+      - name: Apply the saved plans in order
+        env:
+          STACKS: ${{ needs.target.outputs.stacks }}
+        run: |
+          for stack in $(jq -r '.[]' <<<"$STACKS"); do
+            echo "::group::$stack"
+            cd "$GITHUB_WORKSPACE/$stack"
+            "$GITHUB_WORKSPACE/.github/scripts/tf-init.sh"
+            terraform apply -no-color -lock-timeout=5m \
+              "$GITHUB_WORKSPACE/plans/$stack/tfplan"
+            echo "::endgroup::"
+          done
