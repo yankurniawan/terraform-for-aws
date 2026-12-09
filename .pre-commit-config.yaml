@@ -1,6 +1,24 @@
 repos:
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.109.5 # replace with the latest release tag
+    rev: v1.109.6 # replace with the latest release tag
     hooks:
       - id: terraform_fmt
       - id: terraform_validate
+      # Chapter 18: linting and security scanning, for this chapter's code.
+  #     - id: terraform_tflint
+  #       files: ^ch18/
+  #       args:
+  #         - --args=--config=__GIT_WORKING_DIR__/ch18/.tflint.hcl
+  #     - id: terraform_trivy
+  #       files: ^ch18/
+  #       args:
+  #         - --args=--ignorefile=__GIT_WORKING_DIR__/ch18/.trivyignore
+  #     - id: terraform_checkov
+  #       files: ^ch18/
+  #       args:
+  #         - --args=--quiet
+  # # Chapter 19: block commits that contain anything that looks like a secret.
+  # - repo: https://github.com/gitleaks/gitleaks
+  #   rev: v8.30.1
+  #   hooks:
+  #     - id: gitleaks

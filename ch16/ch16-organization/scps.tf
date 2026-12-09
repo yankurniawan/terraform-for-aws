@@ -9,12 +9,13 @@ data "aws_iam_policy_document" "baseline" {
   }
 
   # Only the deploy role itself, and the administrator role that creates
-  # it, may change the deploy role.
+  # it, may create or change either role.
   statement {
     sid    = "ProtectDeployRole"
     effect = "Deny"
     actions = [
       "iam:AttachRolePolicy",
+      "iam:CreateRole",
       "iam:DeleteRole",
       "iam:DeleteRolePermissionsBoundary",
       "iam:DeleteRolePolicy",
@@ -26,7 +27,10 @@ data "aws_iam_policy_document" "baseline" {
       "iam:UpdateAssumeRolePolicy",
       "iam:UpdateRole",
     ]
-    resources = ["arn:aws:iam::*:role/${var.deploy_role_name}"]
+    resources = [
+      "arn:aws:iam::*:role/${var.deploy_role_name}",
+      "arn:aws:iam::*:role/${var.admin_role_name}",
+    ]
 
     condition {
       test     = "ArnNotLike"

@@ -32,7 +32,10 @@ variable "parameter_path" {
   type        = string
 
   validation {
-    condition     = can(regex("^/[a-z0-9/_-]*[a-z0-9_-]$", var.parameter_path))
-    error_message = "parameter_path must start with / and not end with /."
+    condition     = can(regex("^(/[a-z0-9_-]+)+$", var.parameter_path))
+    error_message = <<-EOT
+      parameter_path must start with /, not end with /, and use only
+      lowercase letters, digits, _ and - between single slashes.
+    EOT
   }
 }

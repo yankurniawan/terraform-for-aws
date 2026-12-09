@@ -3,8 +3,11 @@ variable "name" {
   type        = string
 
   validation {
-    condition     = can(regex("^[a-z0-9-]{3,32}$", var.name))
-    error_message = "name must be 3 to 32 lowercase letters, digits or hyphens."
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$", var.name))
+    error_message = <<-EOT
+      name must be 3 to 32 lowercase letters, digits or hyphens,
+      starting and ending with a letter or digit.
+    EOT
   }
 }
 

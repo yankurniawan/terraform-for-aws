@@ -5,7 +5,7 @@ variable "region" {
 }
 
 variable "bucket_prefix" {
-  description = "Prefix for the website bucket name. Terraform adds a unique suffix."
+  description = "Prefix for the bucket name. The provider adds a unique suffix."
   type        = string
   default     = "tfaws-site-"
 }
