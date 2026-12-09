@@ -16,6 +16,14 @@ on:
       - ".github/workflows/terraform.yml"
       - ".github/actions/**"
       - ".github/scripts/**"
+  # By hand, from the Actions tab: plan and apply every stack of the
+  # branch's environment, to create it or catch it up. Production plans
+  # every stack before applying any, so create it one layer at a time.
+  workflow_dispatch:
+    inputs:
+      layer:
+        description: Only this layer, such as network. Empty for all of them.
+        default: ""
 
 permissions:
   contents: read
@@ -64,6 +72,7 @@ jobs:
       - id: find
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ONLY_LAYER: ${{ inputs.layer }}
           ENV_DIR: ${{ steps.env.outputs.env_dir }}
         run: |
           .github/scripts/changed-stacks.sh "$BASE" "$ENV_DIR" \
@@ -155,7 +164,7 @@ jobs:
     name: Apply ${{ needs.target.outputs.environment }}
     needs: target
     if: >-
-      github.event_name == 'push' &&
+      github.event_name != 'pull_request' &&
       needs.target.outputs.environment != 'production' &&
       needs.target.outputs.stacks != '[]'
     runs-on: ubuntu-latest
@@ -193,7 +202,7 @@ jobs:
     name: Plan production
     needs: target
     if: >-
-      github.event_name == 'push' &&
+      github.event_name != 'pull_request' &&
       needs.target.outputs.environment == 'production' &&
       needs.target.outputs.stacks != '[]'
     runs-on: ubuntu-latest
