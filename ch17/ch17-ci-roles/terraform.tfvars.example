@@ -1,0 +1,12 @@
+github_org   = "my-org"
+github_repo  = "infrastructure"
+state_bucket = "tfaws-tfstate-111122223333-ap-southeast-2"
+
+# The same IDs as in Chapter 6. Find them with:
+#   gh api repos/my-org/infrastructure --jq '.owner.id, .id'
+github_owner_id = 12345678
+github_repo_id  = 987654321
+
+# Reuse the provider from Chapter 6, if it still exists. Find its ARN with:
+#   aws iam list-open-id-connect-providers
+# oidc_provider_arn = "arn:aws:iam::111122223333:oidc-provider/..."
