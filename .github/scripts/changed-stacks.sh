@@ -11,8 +11,15 @@ env_dir="${2:?Usage: changed-stacks.sh BASE ENV_DIR}"
 live="${LIVE_DIR:-ch15/live}"
 modules="${MODULES_DIR:-ch15/modules}"
 layers=(network app) # apply order: lowest layer first
+# A manual run can ask for one layer only, such as network.
+only="${ONLY_LAYER:-}"
+if [[ -n "$only" && " ${layers[*]} " != *" $only "* ]]; then
+  echo "::error::There is no layer called $only." >&2
+  exit 1
+fi
 
-# A new branch has no previous commit to compare with, so plan everything.
+# A new branch, or a manual run, has no previous commit to compare
+# with, so plan everything.
 all=false
 if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
   all=true
@@ -30,6 +37,7 @@ fi
 
 stacks=()
 for layer in "${layers[@]}"; do
+  [[ -z "$only" || "$layer" == "$only" ]] || continue
   dir="${live}/${env_dir}/${layer}"
   [[ -d "$dir" ]] || continue
   if $all || grep -q "^${dir}/" <<<"$changed"; then
