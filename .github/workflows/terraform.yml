@@ -145,6 +145,11 @@ jobs:
             echo "~~~"
           } > comment.md
           gh pr comment "$PR" --body-file comment.md
+      
+      - name: Check policies
+        uses: ./.github/actions/policy-check
+        with:
+          stacks: '["${{ matrix.stack }}"]'
 
   # One check for rulesets to require, whatever stacks the matrix ran.
   plans-passed:
@@ -238,6 +243,10 @@ jobs:
             mkdir -p "$GITHUB_WORKSPACE/plans/$stack"
             cp tfplan "$GITHUB_WORKSPACE/plans/$stack/"
           done
+      - name: Check policies
+        uses: ./.github/actions/policy-check
+        with:
+          stacks: ${{ needs.target.outputs.stacks }}
 
       # v7.0.2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
