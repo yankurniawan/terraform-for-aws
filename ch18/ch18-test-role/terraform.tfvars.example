@@ -1,0 +1,7 @@
+github_org  = "my-org"
+github_repo = "infrastructure"
+
+# The same IDs as in Chapters 6 and 17. Find them with:
+#   gh api repos/my-org/infrastructure --jq '.owner.id, .id'
+github_owner_id = 12345678
+github_repo_id  = 987654321

@@ -1,0 +1,5 @@
+# Each entry needs a reason, and an expiry date to look at it again.
+
+# AWS-0178: VPC flow logs. Enabled centrally for every VPC by the security
+# team's stack, not by this module.
+AWS-0178 exp:2027-06-01
