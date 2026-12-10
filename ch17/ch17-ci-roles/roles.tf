@@ -45,6 +45,7 @@ resource "aws_iam_role_policy_attachment" "plan_read_only" {
 # ReadOnlyAccess can read every object in every bucket, and the plan
 # role trusts pull requests from any branch. Deny object reads outside
 # the pipeline's state, which wins over the allow in ReadOnlyAccess.
+# local.state_bucket_arn is defined in state.tf, with the state policies.
 data "aws_iam_policy_document" "plan_limits" {
   statement {
     sid     = "OnlyReadPipelineState"
