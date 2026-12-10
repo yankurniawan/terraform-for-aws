@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars. With one account, set both IDs to it.
+account_id         = "111122223333"
+network_account_id = "111122223333"
+
+environment = "dev"
+vpc_cidr    = "10.50.0.0/16"
+
+# A non-production VPC: it can reach the shared VPCs, and only they can
+# reach it.
+route_table  = "nonprod"
+propagate_to = ["shared"]

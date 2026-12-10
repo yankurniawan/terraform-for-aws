@@ -1,8 +1,27 @@
-# Optional, but needed to see an SCP at work. Accounts are quick to create
-# and slow to close.
+# Optional. Each account needs an email address that has never been used
+# for an AWS account. Accounts are quick to create and slow to close.
+#
+# tfaws-sandbox is enough to see an SCP at work. The other four are for
+# the central logging and shared networking examples.
 # accounts = {
 #   "tfaws-sandbox" = {
 #     email = "aws+tfaws-sandbox@example.com"
 #     ou    = "Sandbox"
+#   }
+#   "tfaws-log-archive" = {
+#     email = "aws+tfaws-log-archive@example.com"
+#     ou    = "Security"
+#   }
+#   "tfaws-network" = {
+#     email = "aws+tfaws-network@example.com"
+#     ou    = "Infrastructure"
+#   }
+#   "tfaws-dev" = {
+#     email = "aws+tfaws-dev@example.com"
+#     ou    = "NonProd"
+#   }
+#   "tfaws-prod" = {
+#     email = "aws+tfaws-prod@example.com"
+#     ou    = "Prod"
 #   }
 # }

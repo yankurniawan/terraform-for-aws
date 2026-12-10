@@ -8,7 +8,8 @@ resource "aws_organizations_account" "this" {
   # Role that the management account can assume in the new account.
   role_name = var.admin_role_name
 
-  # Close an account that leaves the map; moving it out usually fails.
+  # Close an account that leaves the map; removing it from the
+  # organisation usually fails.
   close_on_deletion = true
 
   lifecycle {
