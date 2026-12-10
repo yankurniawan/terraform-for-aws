@@ -37,6 +37,9 @@ terraform destroy
 | 16 | `ch16/ch16-organization` | OUs, service control policies and member accounts (management account) |
 | 16 | `ch16/ch16-deploy-role` | The `terraform-deploy` role created in each account |
 | 16 | `ch16/ch16-cross-account` | Deploying into an account through its deploy role |
+| 16 | `ch16/ch16-org-trail` | Organization trail in the management account, bucket in the log-archive account |
+| 16 | `ch16/ch16-network-hub` | A Transit Gateway with route tables, shared through AWS RAM |
+| 16 | `ch16/ch16-network-spoke` | A VPC attached to the hub, accepted and routed across accounts |
 
 Every example creates real AWS resources, and some of them cost money while
 they run. Use a sandbox account, and run `terraform destroy` when you finish.

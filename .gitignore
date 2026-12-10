@@ -3,7 +3,13 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
+tfplan.json
 terraform.tfvars
 *.secret.tfvars
 backend.hcl
 backend-*.hcl
+build/
+**/modules/**/.terraform.lock.hcl
+# Filled-in spoke variables, copied from the examples.
+ch16/ch16-network-spoke/spokes/*.tfvars

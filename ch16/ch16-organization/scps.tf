@@ -92,6 +92,31 @@ data "aws_iam_policy_document" "deny_root" {
   }
 }
 
+# ----- Security: only administrators may delete the log archive
+
+data "aws_iam_policy_document" "protect_logs" {
+  statement {
+    sid    = "ProtectLogArchive"
+    effect = "Deny"
+    actions = [
+      "s3:DeleteBucket",
+      "s3:DeleteBucketPolicy",
+      "s3:DeleteObject",
+      "s3:DeleteObjectVersion",
+    ]
+    resources = [
+      "arn:aws:s3:::${var.log_bucket_prefix}-*",
+      "arn:aws:s3:::${var.log_bucket_prefix}-*/*",
+    ]
+
+    condition {
+      test     = "ArnNotLike"
+      variable = "aws:PrincipalArn"
+      values   = ["arn:aws:iam::*:role/${var.admin_role_name}"]
+    }
+  }
+}
+
 locals {
   scps = {
     baseline = {
@@ -108,6 +133,11 @@ locals {
       description = "No use of the root user"
       policy      = data.aws_iam_policy_document.deny_root.json
       targets     = ["Workloads", "Sandbox"]
+    }
+    protect-logs = {
+      description = "Only administrators may delete the log archive"
+      policy      = data.aws_iam_policy_document.protect_logs.json
+      targets     = ["Security"]
     }
   }
 

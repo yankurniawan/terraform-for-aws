@@ -1,0 +1,12 @@
+# For deploy roles in member accounts. Copy to backend-member.hcl, set the
+# bucket created by ch13-state-bootstrap, and give each account its own key:
+#   terraform init -reconfigure -backend-config=backend-member.hcl \
+#     -backend-config="key=ch16/deploy-role/tfaws-dev/terraform.tfstate"
+bucket       = "tfaws-tfstate-111122223333-ap-southeast-2"
+region       = "ap-southeast-2"
+use_lockfile = true
+encrypt      = true
+
+# The state stays in the management account, so the backend uses your own
+# profile while the provider uses the member account's.
+profile = "tfaws"
