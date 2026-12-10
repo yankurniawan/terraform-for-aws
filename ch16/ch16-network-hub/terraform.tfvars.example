@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars. The account that owns the hub: shared-services
+# in the starting layout, a dedicated network account later.
+account_id = "111122223333"
+
+# Share with the Workloads OU: it covers Prod and NonProd, and any account
+# added to them later. Leave commented out to keep the hub to one account.
+# share_with = [
+#   "arn:aws:organizations::111122223333:ou/o-abcd1234ef/ou-ab12-8lmnopqr",
+# ]

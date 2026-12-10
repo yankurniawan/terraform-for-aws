@@ -1,0 +1,8 @@
+# The shared-services VPC, in the network account itself.
+account_id         = "222233334444"
+network_account_id = "222233334444"
+
+environment  = "shared"
+vpc_cidr     = "10.10.0.0/16"
+route_table  = "shared"
+propagate_to = ["prod", "nonprod"]
