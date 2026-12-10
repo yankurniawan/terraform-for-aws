@@ -1,0 +1,7 @@
+account_id         = "555566667777"
+network_account_id = "222233334444"
+
+environment  = "prod"
+vpc_cidr     = "10.32.0.0/16"
+route_table  = "prod"
+propagate_to = ["shared"]

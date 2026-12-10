@@ -22,6 +22,12 @@ variable "admin_role_name" {
   default     = "OrganizationAccountAccessRole"
 }
 
+variable "log_bucket_prefix" {
+  description = "Prefix of the log archive buckets the Security OU protects."
+  type        = string
+  default     = "tfaws-org-trail"
+}
+
 variable "accounts" {
   description = <<-EOT
     Member accounts to create, keyed by account name. Each needs a unique

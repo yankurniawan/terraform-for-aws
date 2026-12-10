@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars. With one account, set both IDs to it.
+management_account_id  = "111122223333"
+log_archive_account_id = "111122223333"
+
+# For this example only: lets destroy remove a bucket that holds logs.
+# Leave it false for a real log archive.
+force_destroy = true
