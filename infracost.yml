@@ -1,0 +1,37 @@
+# Copy to the root of the repository. Paths are relative to the root.
+version: "0.3"
+
+usage_file: infracost-usage.yml
+
+projects:
+  # The stacks from Chapter 15, one project per environment and layer.
+  - path: ch15/live/dev/network
+    name: dev-network
+  - path: ch15/live/dev/app
+    name: dev-app
+  - path: ch15/live/stage/network
+    name: stage-network
+  - path: ch15/live/stage/app
+    name: stage-app
+  - path: ch15/live/prod/network
+    name: prod-network
+  - path: ch15/live/prod/app
+    name: prod-app
+
+  # Chapter 5's VPC, three ways, to compare NAT gateway options.
+  - path: ch05/ch05-vpc
+    name: vpc-no-nat
+    terraform:
+      vars:
+        enable_nat_gateway: false
+  - path: ch05/ch05-vpc
+    name: vpc-single-nat
+    terraform:
+      vars:
+        single_nat_gateway: true
+  - path: ch05/ch05-vpc
+    name: vpc-nat-per-az
+    terraform:
+      vars:
+        single_nat_gateway: false
+        az_count: 3
