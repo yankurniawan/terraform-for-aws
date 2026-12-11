@@ -22,30 +22,33 @@ if [ "$refresh" -eq 1 ] || [ "$plan" -eq 1 ]; then
   exit 1
 fi
 
-if [ "$refresh" -eq 0 ] && [ "$plan" -eq 0 ]; then
+terraform show -json refresh.tfplan > refresh.json
+terraform show -json tfplan > tfplan.json
+
+# Changes made outside Terraform since the last apply. The refresh-only
+# plan's exit code can't tell us: it's 2 even with no drift in a stack
+# whose variables have validation rules, so read the plan instead.
+drift=$(jq -r '.resource_drift[]?
+  | "- `\(.address)`: \(.change.actions | join(", "))"' refresh.json)
+
+# What the plan would do now, to match the code: resources, and
+# outputs added or changed in the code but not yet applied.
+planned=$(jq -r '
+  (.resource_changes[]?
+    | select(.change.actions != ["no-op"])
+    | "- `\(.address)`: \(.change.actions | join(", "))"),
+  (.output_changes // {} | to_entries[]
+    | select(.value.actions != ["no-op"])
+    | "- output `\(.key)`: \(.value.actions | join(", "))")' tfplan.json)
+
+if [ -z "$drift" ] && [ "$plan" -eq 0 ]; then
   echo "No drift."
   exit 0
 fi
 
-terraform show -json refresh.tfplan > refresh.json
-terraform show -json tfplan > tfplan.json
-
-# Changes made outside Terraform since the last apply.
-drift=$(jq -r '.resource_drift[]?
-  | "- `\(.address)`: \(.change.actions | join(", "))"' refresh.json)
-
-# What the plan would do now, to match the code.
-planned=$(jq -r '.resource_changes[]?
-  | select(.change.actions != ["no-op"])
-  | "- `\(.address)`: \(.change.actions | join(", "))"' tfplan.json)
-
-# No resource changed outside Terraform. If the refresh-only plan
-# still found something, only output values differ, usually because an
-# output in the code was added or changed and not yet applied.
-# Otherwise the code has changes that were never applied.
-if [ -z "$drift" ] && [ "$refresh" -eq 2 ]; then
-  drift="- no resources; only outputs differ, usually an unapplied output"
-elif [ -z "$drift" ]; then
+# No resource changed outside Terraform, so the code has changes that
+# were never applied.
+if [ -z "$drift" ]; then
   drift="- nothing; the code has changes that aren't applied"
 fi
 
