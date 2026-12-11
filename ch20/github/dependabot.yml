@@ -1,0 +1,28 @@
+# Copy to .github/dependabot.yml. Dependabot opens a pull request for
+# each update, and the pipeline from Chapter 17 plans it.
+version: 2
+updates:
+  # Providers and modules in every stack and module.
+  - package-ecosystem: terraform
+    directories:
+      - "/ch15/live/*/*"
+      - "/ch15/modules/*"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      # One pull request for all stacks, not one per directory.
+      aws-provider:
+        patterns: ["hashicorp/aws"]
+        group-by: dependency-name
+    open-pull-requests-limit: 5
+
+  # The actions the workflows use, and the composite action from
+  # Chapter 17, which Dependabot only finds if its directory is listed.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+      day: monday
