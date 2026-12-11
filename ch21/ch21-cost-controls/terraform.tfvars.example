@@ -1,0 +1,7 @@
+alert_email = "platform-team@example.com"
+
+# environment_budgets = {
+#   dev   = 20
+#   stage = 20
+#   prod  = 50
+# }
