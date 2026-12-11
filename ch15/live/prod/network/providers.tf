@@ -6,6 +6,7 @@ provider "aws" {
       Project     = "terraform-for-aws"
       Chapter     = "15"
       Environment = "prod"
+      Owner       = "platform"
       Stack       = "network"
       ManagedBy   = "terraform"
     }
