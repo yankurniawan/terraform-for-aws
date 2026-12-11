@@ -1,0 +1,6 @@
+# Roles that administer the KMS key. Leave out to use the role that
+# runs Terraform.
+# key_admin_arns = ["arn:aws:iam::111122223333:role/terraform-deploy"]
+
+# Increase to generate and store a new signing key.
+# signing_key_version = 2
