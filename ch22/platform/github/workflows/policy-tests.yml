@@ -1,0 +1,32 @@
+name: policy-tests
+
+# The policy tests, on every pull request and push. Quick, so no path
+# filter, and the check always reports if a ruleset requires it.
+on:
+  pull_request:
+  push:
+    branches: [dev, stage, main]
+
+permissions:
+  contents: read
+
+env:
+  CONFTEST_VERSION: "0.71.1"
+  CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+
+jobs:
+  verify:
+    name: Policy tests
+    runs-on: ubuntu-latest
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: conftest verify
+        run: |
+          base="https://github.com/open-policy-agent/conftest/releases/download"
+          file="conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          curl -sSfLO "$base/v$CONFTEST_VERSION/$file"
+          echo "$CONFTEST_SHA256  $file" | sha256sum -c -
+          tar -xzf "$file" conftest
+          ./conftest verify --policy policy
