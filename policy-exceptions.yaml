@@ -1,7 +1,0 @@
-# Deletions the deletion policy allows, as STACK:ADDRESS. Each entry
-# needs a reason and the pull request that approved it. Remove it once
-# the change has been applied to production, the last environment.
-exceptions:
-  allow_delete: []
-  # allow_delete:
-  #   - ch15/live/dev/app:module.old_logs.aws_s3_bucket.this # PR #142
