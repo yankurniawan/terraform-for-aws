@@ -5,7 +5,7 @@ repos:
       - id: terraform_fmt
       - id: terraform_validate
         # Files to copy into another stack, which can't be validated alone.
-        exclude: ^ch(19|20|21)/(org|ch08-additions)/
+        exclude: ^ch(19|20|21|23)/(org|ch08-additions|cycle/broken|unknown-for-each/broken)/
       # Chapter 18: linting and security scanning, for this chapter's code.
       - id: terraform_tflint
         files: ^ch18/

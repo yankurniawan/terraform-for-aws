@@ -1,0 +1,43 @@
+# A stack created before the team moved to Terraform. Step 1 of the
+# migration adds the two Retain policies to every resource.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Orders queue and table, managed by CloudFormation
+
+Resources:
+  OrdersDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      QueueName: tfaws-legacy-orders-dlq
+      MessageRetentionPeriod: 1209600
+
+  OrdersQueue:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      QueueName: tfaws-legacy-orders
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt OrdersDeadLetterQueue.Arn
+        maxReceiveCount: 5
+
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: tfaws-legacy-orders
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+Outputs:
+  QueueUrl:
+    Value: !Ref OrdersQueue
+  TableName:
+    Value: !Ref OrdersTable
