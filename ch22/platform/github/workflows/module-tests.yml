@@ -1,0 +1,41 @@
+name: module-tests
+
+# Chapter 18: fast checks on every pull request that touches a module.
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: "1.17.3"
+
+jobs:
+  test:
+    name: Test ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [network, data, retail-service, retail-app]
+    defaults:
+      run:
+        working-directory: modules/${{ matrix.module }}
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # v4.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Format, validate and unit tests
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+          if [ -d tests ]; then terraform test; fi

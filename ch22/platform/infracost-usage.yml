@@ -1,0 +1,17 @@
+# Guesses about traffic, until Cost Explorer has real figures.
+version: 0.1
+
+resource_type_default_usage:
+  aws_nat_gateway:
+    monthly_data_processed_gb: 50
+  aws_lb:
+    new_connections: 10
+    active_connections: 10
+    processed_bytes_gb: 20
+  aws_cloudwatch_log_group:
+    storage_gb: 5
+    monthly_data_ingested_gb: 5
+  aws_dynamodb_table:
+    monthly_read_request_units: 1000000
+    monthly_write_request_units: 200000
+    storage_gb: 1

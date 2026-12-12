@@ -1,0 +1,23 @@
+version: "0.3"
+
+usage_file: infracost-usage.yml
+
+projects:
+  - path: live/dev/network
+    name: dev-network
+  - path: live/dev/data
+    name: dev-data
+  - path: live/dev/app
+    name: dev-app
+  - path: live/stage/network
+    name: stage-network
+  - path: live/stage/data
+    name: stage-data
+  - path: live/stage/app
+    name: stage-app
+  - path: live/prod/network
+    name: prod-network
+  - path: live/prod/data
+    name: prod-data
+  - path: live/prod/app
+    name: prod-app
