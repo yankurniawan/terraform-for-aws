@@ -1,0 +1,68 @@
+name: Policy check
+description: Check saved Terraform plans against the organisation's policies.
+
+inputs:
+  stacks:
+    description: JSON list of stack directories, each initialised and holding a plan.
+    required: true
+  plan-file:
+    description: Saved plan in each stack, from terraform plan -out.
+    required: false
+    default: tfplan
+  policy-dir:
+    description: Directory of Rego policies, relative to the repository.
+    required: false
+    default: policy
+  exceptions-file:
+    description: Approved exceptions, relative to the repository.
+    required: false
+    default: policy-exceptions.yaml
+  conftest-version:
+    description: Conftest version to install.
+    required: false
+    default: "0.71.1"
+  conftest-sha256:
+    description: SHA-256 of that version's Linux x86_64 archive.
+    required: false
+    default: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+
+runs:
+  using: composite
+  steps:
+    # Checked against a hash recorded here, not the release's own
+    # checksums file, which an attacker could replace too.
+    - name: Install Conftest
+      shell: bash
+      env:
+        VERSION: ${{ inputs.conftest-version }}
+        SHA256: ${{ inputs.conftest-sha256 }}
+      run: |
+        base="https://github.com/open-policy-agent/conftest/releases/download"
+        file="conftest_${VERSION}_Linux_x86_64.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -sSfLO "$base/v$VERSION/$file"
+        echo "$SHA256  $file" | sha256sum -c -
+        tar -xzf "$file" conftest
+        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+    # Check every stack, then fail if any of them failed.
+    - name: Check the plans
+      shell: bash
+      env:
+        STACKS: ${{ inputs.stacks }}
+        PLAN: ${{ inputs.plan-file }}
+        POLICY: ${{ github.workspace }}/${{ inputs.policy-dir }}
+        EXCEPTIONS: ${{ github.workspace }}/${{ inputs.exceptions-file }}
+        CONTEXT: ${{ runner.temp }}/context.yaml
+      run: |
+        status=0
+        for stack in $(jq -r '.[]' <<<"$STACKS"); do
+          cd "$GITHUB_WORKSPACE/$stack"
+          # Tells the deletion policy which stack this is.
+          printf 'context:\n  stack: "%s"\n' "$stack" > "$CONTEXT"
+          terraform show -json "$PLAN" > "$PLAN.json"
+          conftest test "$PLAN.json" --output github \
+            --policy "$POLICY" --data "$EXCEPTIONS" --data "$CONTEXT" \
+            || status=1
+        done
+        exit "$status"

@@ -1,0 +1,14 @@
+# Databases the plan creates must encrypt their storage.
+import "tfplan/v2" as tfplan
+
+databases = filter tfplan.resource_changes as _, rc {
+	rc.mode is "managed" and
+	rc.type in ["aws_rds_cluster", "aws_db_instance"] and
+	rc.change.actions contains "create"
+}
+
+main = rule {
+	all databases as _, db {
+		db.change.after.storage_encrypted is true
+	}
+}
