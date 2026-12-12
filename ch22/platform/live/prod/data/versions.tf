@@ -1,0 +1,11 @@
+terraform {
+  # Write-only arguments and S3 native locking without DynamoDB.
+  required_version = ">= 1.11"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.29"
+    }
+  }
+}

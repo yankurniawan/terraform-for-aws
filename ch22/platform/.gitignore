@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+tfplan.json
+backend.hcl
+terraform.tfvars
+# Modules commit no lock file; the stacks that use them do.
+**/modules/**/.terraform.lock.hcl
